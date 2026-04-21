@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صيغة عقد - iroom</title>
+    
+    <!-- Google Fonts: Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Libraries for PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        /* =========================================
+           1. CSS Variables & Reset
+           ========================================= */
+        :root {
+            /* Brand Colors */
+            --dark-blue: #0A2E5A;
+            --light-blue: #E8F4FD;
+            --green: #27AE60;
+            --orange: #F39C12;
+            --yellow: #F1C40F;
+            --red: #E74C3C;
+            --gray: #6C757D;
+
+            /* UI Colors */
+            --bg-dashboard: #F0F4F8;
+            --bg-card: #ffffff;
+            --bg-input: #f8f9fa;
+            --border-color: #dee2e6;
+            --text-main: #212529;
+            --text-muted: #6c757d;
+            --btn-success: #28a745;
+            --btn-danger: #dc3545;
+            
+            /* A4 Dimensions */
+            --a4-width: 210mm;
+            --a4-height: 297mm;
+            --page-padding: 20mm;
+            --footer-height: 25mm;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-dashboard);
+            color: var(--text-main);
+            line-height: 1.9;
+            font-size: 13px;
+            padding: 1rem;
+        }
+
+        /* =========================================
+           2. A4 Page Layout
+           ========================================= */
+        .dashboard-container {
+            max-width: var(--a4-width);
+            margin: 0 auto;
+            padding-bottom: 2rem;
+        }
+
+        .a4-page {
+            width: var(--a4-width);
+            min-height: calc(var(--a4-height) - var(--footer-height));
+            background-color: var(--bg-card);
+            margin: 0 auto 1.5rem;
+            padding: var(--page-padding);
+            padding-bottom: calc(var(--page-padding) + var(--footer-height));
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-radius: 4px;
+            page-break-after: always;
+            break-after: page;
+        }
+
+        .a4-page:last-child {
+            page-break-after: auto;
+            break-after: auto;
+            margin-bottom: 0;
+        }
+
+        .a4-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--dark-blue) 0%, var(--green) 50%, var(--dark-blue) 100%);
+        }
+
+        /* =========================================
+           3. Header Section (First Page Only)
+           ========================================= */
+        .contract-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light-blue);
+        }
+
+        .logo-container {
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-img {
+            max-height: 50px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .contract-title {
+            color: var(--dark-blue);
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 0.5rem 0 0.2rem;
+            letter-spacing: -0.5px;
+        }
+
+        .contract-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        .contract-meta {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 0.8rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .contract-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .page-number {
+            position: absolute;
+            top: 15mm;
+            left: var(--page-padding);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* =========================================
+           4. Contract Body Content
+           ========================================= */
+        .contract-content {
+            padding-top: 0.5rem;
+        }
+
+        .contract-body {
+            text-align: justify;
+            color: var(--text-main);
+        }
+
+        .intro-text {
+            margin-bottom: 1.2rem;
+            line-height: 1.8;
+        }
+
+        /* Parties Section */
+        .parties-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0 1.5rem;
+            background: linear-gradient(135deg, var(--bg-input) 0%, #ffffff 100%);
+            padding: 1.2rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            border-right: 3px solid var(--dark-blue);
+        }
+
+        .party-block {
+            min-width: 0;
+        }
+
+        .party-title {
+            color: var(--dark-blue);
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.7rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 2px solid var(--light-blue);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .party-title::before {
+            content: '';
+            width: 3px;
+            height: 14px;
+            background: var(--green);
+            border-radius: 2px;
+        }
+
+        .party-details p {
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.2rem;
+        }
+
+        .field-label {
+            font-weight: 600;
+            color: var(--text-muted);
+            min-width: 95px;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+        }
+
+        .field-value {
+            color: var(--text-main);
+            font-weight: 500;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 1px;
+            min-width: 0;
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .parties-join {
+            text-align: center;
+            margin: 1rem 0 1.5rem;
+            padding: 0.6rem 1rem;
+            background: var(--light-blue);
+            border-radius: 5px;
+            font-weight: 600;
+            color: var(--dark-blue);
+            font-size: 0.9rem;
+        }
+
+        /* Preamble */
+        .preamble {
+            background: var(--bg-input);
+            padding: 0.9rem 1.2rem;
+            border-radius: 6px;
+            border-right: 3px solid var(--orange);
+            margin-bottom: 1.5rem;
+            font-style: italic;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* Articles/Sections */
+        .article {
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px dashed var(--border-color);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .article:last-of-type {
+            border-bottom: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .article-title {
+            color: var(--dark-blue);
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.3rem 0;
+        }
+
+        .article-title::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            background: var(--green);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .article-title .article-number {
+            background: var(--dark-blue);
+            color: white;
+            padding: 0.15rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .article-content {
+            color: var(--text-main);
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+
+        /* Lists Styling */
+        .article-list {
+            list-style: none;
+            padding-right: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .article-list li {
+            position: relative;
+            padding-right: 1.2rem;
+            margin-bottom: 0.4rem;
+            line-height: 1.7;
+            font-size: 0.93rem;
+        }
+
+        .article-list li::before {
+            content: '•';
+            color: var(--green);
+            font-weight: bold;
+            position: absolute;
+            right: 0;
+            font-size: 1.2rem;
+            line-height: 1;
+            top: 2px;
+        }
+
+        .article-list ol {
+            list-style-type: decimal;
+            padding-right: 1.2rem;
+            margin-top: 0.3rem;
+        }
+
+        .article-list ol li {
+            padding-right: 0.4rem;
+        }
+
+        .article-list ol li::before {
+            content: none;
+        }
+
+        /* Appendices */
+        .appendix {
+            background: linear-gradient(135deg, var(--light-blue) 0%, #ffffff 100%);
+            padding: 1rem 1.3rem;
+            border-radius: 6px;
+            margin: 0.8rem 0;
+            border: 1px solid var(--border-color);
+            border-right: 3px solid var(--dark-blue);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        
+        .appendix-title {
+            font-weight: 700;
+            color: var(--dark-blue);
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .appendix-title::before {
+            content: '📎';
+            font-size: 1rem;
+        }
+
+        .appendix-list {
+            list-style: none;
+            padding-right: 0.3rem;
+        }
+
+        .appendix-list li {
+            padding: 0.2rem 0;
+            border-bottom: 1px dotted rgba(10, 46, 90, 0.1);
+            display: flex;
+            gap: 0.4rem;
+            font-size: 0.9rem;
+        }
+
+        .appendix-list li:last-child {
+            border-bottom: none;
+        }
+
+        .appendix-list li::before {
+            content: '▸';
+            color: var(--dark-blue);
+            font-weight: bold;
+        }
+
+        /* =========================================
+           5. Signature Area
+           ========================================= */
+        .signature-section {
+            margin-top: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            page-break-inside: avoid;
+        }
+
+        .signature-block {
+            text-align: center;
+            padding: 1.3rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: linear-gradient(to bottom, #ffffff, var(--bg-input));
+        }
+
+        .signature-title {
+            color: var(--dark-blue);
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            font-size: 1rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 2px solid var(--light-blue);
+        }
+
+        .sign-line {
+            border-bottom: 2px solid var(--dark-blue);
+            height: 40px;
+            margin: 0.8rem auto;
+            width: 80%;
+            position: relative;
+        }
+
+        .sign-line::after {
+            content: 'توقيع';
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            padding: 0 0.4rem;
+        }
+
+        .sign-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0.3rem 0;
+            display: block;
+        }
+
+        .sign-label strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        /* =========================================
+           6. Footer (Company Info - Every Page)
+           ========================================= */
+        .page-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--footer-height);
+            padding: 0 var(--page-padding);
+            background: linear-gradient(to top, var(--dark-blue), #0d3a66);
+            color: white;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 2px solid var(--green);
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .footer-logo img {
+            height: 32px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .footer-info {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-right: auto;
+        }
+
+        .footer-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: rgba(255,255,255,0.95);
+            font-size: 0.72rem;
+        }
+
+        .footer-item svg {
+            width: 11px;
+            height: 11px;
+            flex-shrink: 0;
+        }
+
+        .footer-item a {
+            color: var(--yellow);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .footer-item a:hover { text-decoration: underline; }
+
+        .footer-divider {
+            width: 1px;
+            height: 12px;
+            background: rgba(255,255,255,0.3);
+        }
+
+        .footer-bilingual {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+        .footer-bilingual .ar { font-weight: 600; }
+        .footer-bilingual .en { font-size: 0.65rem; opacity: 0.9; direction: ltr; }
+
+        /* =========================================
+           7. Action Bar (Screen Only)
+           ========================================= */
+        .action-bar {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            bottom: 1rem;
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.7rem 1.8rem;
+            border-radius: 7px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .btn:active { transform: translateY(0); }
+
+        .btn-gray { background-color: var(--gray); color: white; }
+        .btn-gray:hover { background-color: #5a6268; }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--btn-success), #218838);
+            color: white;
+        }
+        .btn-success:hover {
+            background: linear-gradient(135deg, #218838, #1e7e34);
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, var(--red), #c0392b);
+            color: white;
+        }
+        .btn-pdf:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+        }
+
+        .btn svg { width: 17px; height: 17px; }
+
+        .btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        .btn.loading::after {
+            content: '';
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* =========================================
+           8. Responsive Design
+           ========================================= */
+        @media (max-width: 850px) {
+            .a4-page {
+                width: 100%;
+                padding: 15mm;
+            }
+            
+            .parties-section,
+            .signature-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .contract-title { font-size: 1.3rem; }
+            
+            .action-bar {
+                flex-direction: column;
+                position: static;
+            }
+            
+            .btn { width: 100%; justify-content: center; }
+            
+            .footer-content {
+                gap: 0.6rem;
+                justify-content: center;
+                text-align: center;
+            }
+            
+            .footer-info {
+                justify-content: center;
+                margin-right: 0;
+            }
+            
+            .footer-logo img { height: 28px; }
+        }
+
+        /* =========================================
+           9. Print Styles - A4 Optimized
+           ========================================= */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0;
+            }
+            
+            body {
+                background-color: white;
+                padding: 0;
+                font-size: 12px;
+                line-height: 1.7;
+            }
+            
+            .dashboard-container {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            
+            .a4-page {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+                padding: 20mm;
+                padding-bottom: 45mm;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                page-break-after: always;
+                break-after: page;
+            }
+            
+            .a4-page:last-child {
+                page-break-after: auto;
+            }
+            
+            .action-bar {
+                display: none !important;
+            }
+            
+            .parties-section,
+            .signature-block,
+            .appendix,
+            .article {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            
+            a {
+                text-decoration: none;
+                color: inherit;
+            }
+            
+            /* Ensure footer prints on every page */
+            .page-footer {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 25mm;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+                background: linear-gradient(to top, var(--dark-blue), #0d3a66) !important;
+            }
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .text-bold { font-weight: 700; }
+        .text-muted { color: var(--text-muted); }
+        .mb-1 { margin-bottom: 0.4rem; }
+        .mb-2 { margin-bottom: 0.8rem; }
+        .mt-1 { margin-top: 0.4rem; }
+        .mt-2 { margin-top: 0.8rem; }
+        .text-sm { font-size: 0.85rem; }
+        
+        /* PDF Generation Helper */
+        .pdf-capture-area {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <!-- Page 1 -->
+        <div class="a4-page pdf-capture-area" id="page1">
+            <div class="page-number">صفحة 1 من 3</div>
+            
+            <!-- Header (First Page Only) -->
+            <header class="contract-header">
+                <div class="logo-container">
+                    <img src="https://iroom.ai/liteapi_booking/static/src/img/logo.png" 
+                         alt="iroom Logo" 
+                         class="logo-img"
+                         onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'logo-text\' style=\'font-size:1.8rem;font-weight:800;color:var(--dark-blue)\'>i<span style=\'color:var(--green)\'>room</span></div>'">
+                </div>
+                <h1 class="contract-title">عقد تأجير الغرف الفندقية</h1>
+                <p class="contract-subtitle">صيغة عقد اتفاق بين iroom والمستأجر</p>
+                
+                <div class="contract-meta">
+                    <div class="contract-meta-item">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <span>تاريخ العقد: ___ / ___ / _______ هـ</span>
+                    </div>
+                    <div class="contract-meta-item">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        </svg>
+                        <span>المملكة العربية السعودية</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Body Content - Page 1 -->
+            <div class="contract-content">
+                <div class="contract-body">
+                    
+                    <p class="intro-text">
+                        تم في يوم <strong>___</strong> الموافق <strong>___ / ___ / _______ هـ</strong> إبرام هذا العقد بين كل من:
+                    </p>
+
+                    <!-- Parties Section -->
+                    <div class="parties-section">
+                        <div class="party-block">
+                            <div class="party-title">الطرف الأول</div>
+                            <div class="party-details">
+                                <p><span class="field-label">الاسم:</span> <span class="field-value">iroom</span></p>
+                                <p><span class="field-label">الممثل:</span> <span class="field-value">________</span></p>
+                                <p><span class="field-label">السجل التجاري:</span> <span class="field-value">________</span></p>
+                                <p><span class="field-label">العنوان:</span> <span class="field-value">________</span></p>
+                                <p><span class="field-label">البريد الإلكتروني:</span> <span class="field-value">________</span></p>
+                                <p class="mt-1 text-bold" style="color: var(--dark-blue); font-size: 0.9rem;">ويشار إليها في هذا العقد بـ "iroom"</p>
+                            </div>
+                        </div>
+
+                        <div class="party-block">
+                            <div class="party-title">الطرف الثاني</div>
+                            <div class="party-details">
+                                <p><span class="field-label">الاسم:</span> <span class="field-value">________</span></p>
+                                <p><span class="field-label">الهوية/السجل:</span> <span class="field-value">________</span></p>
+                                <p><span class="field-label">العنوان:</span> <span class="field-value">________</span></p>
+                                <p><span class="field-label">البريد الإلكتروني:</span> <span class="field-value">________</span></p>
+                                <p><span class="field-label">رقم الجوال:</span> <span class="field-value">________</span></p>
+                                <p class="mt-1 text-bold" style="color: var(--dark-blue); font-size: 0.9rem;">ويشار إليه في هذا العقد بـ "المستأجر"</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="parties-join">✓ ويشار إلى الطرفين مجتمعين بـ <strong>"الطرفين"</strong></p>
+
+                    <!-- Preamble -->
+                    <div class="preamble">
+                        <strong>التمهيد:</strong> حيث إن iroom تقدم خدمة تأجير الغرف الفندقية كنموذج يتيح للمستأجر الاستفادة من فرصة فندقية محددة المدة، مع بقاء التشغيل اليومي الميداني من مسؤولية الفندق، وتولي iroom إدارة الحجوزات والتسويق والتوزيع والمتابعة، فقد اتفق الطرفان وهما بكامل أهليتهما الشرعية والنظامية على ما يلي:
+                    </div>
+
+                    <!-- Articles 1-7 -->
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">1</span> التمهيد والمرفقات</div>
+                        <div class="article-content">يعد التمهيد أعلاه وأي مرفقات أو نماذج أو جداول أو بيانات ملحقة بهذا العقد جزءًا لا يتجزأ منه وتقرأ وتفسر معه.</div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">2</span> التعريفات</div>
+                        <div class="article-content">
+                            لأغراض هذا العقد تكون للكلمات والعبارات التالية المعاني المبينة أمام كل منها:
+                            <ul class="article-list">
+                                <li><strong>العقد:</strong> عقد تأجير الغرف الفندقية المبرم بين الطرفين.</li>
+                                <li><strong>الفرصة الفندقية:</strong> الغرفة أو الغرف محل هذا العقد وفق البيانات المحددة في الملحق.</li>
+                                <li><strong>الفندق:</strong> الجهة المشغلة ميدانيًا للغرفة أو الغرف محل العقد.</li>
+                                <li><strong>مدة العقد:</strong> المدة المحددة في هذا العقد أو في ملحقه.</li>
+                                <li><strong>العائد التشغيلي:</strong> العائد الناتج عن الأداء الفعلي للغرفة أو الغرف محل العقد.</li>
+                                <li><strong>عمولة iroom:</strong> العمولة المستحقة لـ iroom وفق هذا العقد.</li>
+                                <li><strong>مصاريف التشغيل:</strong> التكاليف المرتبطة بالحجوزات والتوزيع والتسويق.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">3</span> محل العقد</div>
+                        <div class="article-content">
+                            محل هذا العقد هو تمكين المستأجر من الدخول في فرصة فندقية محددة المدة، على أن:
+                            <ul class="article-list">
+                                <li>يتولى الفندق التشغيل اليومي الميداني.</li>
+                                <li>تتولى iroom إدارة الحجوزات والتسويق والتوزيع والمتابعة.</li>
+                                <li>لا يترتب على هذا العقد نقل ملكية أي غرفة أو أصل فندقي إلى المستأجر.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">4</span> مدة العقد</div>
+                        <div class="article-content">
+                            مدة هذا العقد هي <strong>___</strong> تبدأ من تاريخ <strong>___</strong> وتنتهي بتاريخ <strong>____</strong>، ولا يجوز تمديدها إلا بموجب اتفاق مكتوب جديد بين الطرفين.
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">5</span> المقابل المالي</div>
+                        <div class="article-content">
+                            يلتزم المستأجر بسداد قيمة العقد المتفق عليها والبالغة <strong>____ ريال سعودي</strong>، مقدماً. وفي حال تأخر المستأجر عن السداد في الموعد المحدد، يحق لـ iroom بعد إشعاره إنهاء العقد.
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">6</span> قيمة الحجز</div>
+                        <div class="article-content">
+                            <ul class="article-list">
+                                <li>تعد قيمة الحجوزات الخاصة بالغرف محل العقد داخلة ضمن قيمة العقد التي سددها المستأجر.</li>
+                                <li>تكون جميع الحجوزات الخاصة بالغرف محل العقد عبر نظام iroom فقط.</li>
+                                <li>لا يحق للمستأجر مطالبة الضيف بقيمة الحجز أو استلامها منه مباشرة.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">7</span> مصاريف التشغيل</div>
+                        <div class="article-content">
+                            تشمل مصاريف التشغيل المرتبطة بالغرف محل العقد، على سبيل المثال لا الحصر:
+                            <ul class="article-list">
+                                <li>عمولات منصات الحجز.</li>
+                                <li>عمولات الوكالات.</li>
+                                <li>رسوم القنوات البيعية والتوزيع.</li>
+                                <li>أي رسوم تشغيلية أو تسويقية مرتبطة بالحجوزات.</li>
+                            </ul>
+                            ويتم احتساب هذه المصاريف وفق الآلية المعتمدة من iroom.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Footer (Company Info) -->
+            <footer class="page-footer">
+                <div class="footer-content">
+                    <div class="footer-logo">
+                        <img src="https://iroom.ai/liteapi_booking/static/src/img/logo.png" 
+                             alt="iroom"
+                             onerror="this.onerror=null; this.parentElement.innerHTML='<span style=\'font-weight:800;color:white;font-size:1rem\'>i<span style=\'color:var(--green)\'>room</span></span>'">
+                    </div>
+                    <div class="footer-info">
+                        <div class="footer-item footer-bilingual">
+                            <span class="ar">📍 طريق المسجد الحرام، مكة المكرمة</span>
+                            <span class="en">Al-Masjid Al-Haram Road, Mecca</span>
+                        </div>
+                        <div class="footer-divider"></div>
+                        <div class="footer-item">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                            <span>+966 12 539 2917</span>
+                        </div>
+                        <div class="footer-divider"></div>
+                        <div class="footer-item">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            <a href="mailto:info@iroom.ai">info@iroom.ai</a>
+                        </div>
+                        <div class="footer-divider"></div>
+                        <div class="footer-item">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                            <a href="https://iroom.ai/" target="_blank">iroom.ai</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Page 2 -->
+        <div class="a4-page pdf-capture-area" id="page2">
+            <div class="page-number">صفحة 2 من 3</div>
+            
+            <div class="contract-content">
+                <div class="contract-body">
+
+                    <!-- Articles 8-14 -->
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">8</span> عمولة iroom</div>
+                        <div class="article-content">
+                            <ul class="article-list">
+                                <li>تستحق iroom عمولة بنسبة <strong>5%</strong> من قيمة العقد.</li>
+                                <li>تستحق هذه العمولة في نهاية مدة العقد.</li>
+                                <li>يلتزم المستأجر بسدادها من إيرادات الحجوزات.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">9</span> التزامات iroom</div>
+                        <div class="article-content">
+                            تلتزم iroom بما يلي:
+                            <ul class="article-list">
+                                <li>إدارة الحجوزات الخاصة بالغرفة أو الغرف محل العقد.</li>
+                                <li>إدارة التسويق والتوزيع عبر القنوات المتاحة لها.</li>
+                                <li>متابعة الأداء التشغيلي المرتبط بالحجوزات والتوزيع ضمن نطاق الخدمة.</li>
+                                <li>تزويد المستأجر بالمعلومات أو التقارير المتفق عليها وفق الآلية المعتمدة.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">10</span> التزامات المستأجر</div>
+                        <div class="article-content">
+                            يلتزم المستأجر بما يلي:
+                            <ul class="article-list">
+                                <li>سداد قيمة العقد في مواعيدها.</li>
+                                <li>الالتزام بشروط هذه الفرصة الفندقية وعدم استعمالها بما يخالف الأنظمة أو تعليمات الفندق أو iroom.</li>
+                                <li>تزويد iroom بالمعلومات أو المستندات اللازمة لإتمام الإجراءات التعاقدية عند الطلب.</li>
+                                <li>عدم إجراء أي حجوزات أو تعاملات تتعلق بالغرف محل العقد خارج القنوات أو الآليات المعتمدة من iroom.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">11</span> حقوق المستأجر</div>
+                        <div class="article-content">
+                            يحق للمستأجر، وفق أحكام هذا العقد وآليات iroom المعتمدة:
+                            <ul class="article-list">
+                                <li>الاستفادة من الفرصة الفندقية محل العقد طوال مدة العقد.</li>
+                                <li>عرض الفرصة على العملاء والشركات ومنصات الحجز العالمية عبر القنوات والوسائل المعتمدة من iroom.</li>
+                                <li>الاطلاع على المعلومات أو التقارير الأساسية التي تتيحها iroom بشأن الغرف محل العقد.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">12</span> طبيعة العقد</div>
+                        <div class="article-content">
+                            يقر الطرفان بأن هذا العقد:
+                            <ul class="article-list">
+                                <li>لا يعد عقد تملك للغرفة أو للأصل الفندقي.</li>
+                                <li>لا يمنح المستأجر أي حق عيني أو ملكية أو حصة في الفندق أو العقار.</li>
+                                <li>هو عقد محدد المدة يتعلق بفرصة فندقية وفق الشروط الواردة فيه.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">13</span> الإقرارات</div>
+                        <div class="article-content">
+                            يقر المستأجر بأنه اطلع على طبيعة هذه الفرصة، وأن أي أرقام أو تقديرات أو مؤشرات مالية تعرض له تعد تقديرية واسترشادية ولا تمثل ضمانًا لعائد ثابت أو محدد.
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">14</span> عدم التنازل</div>
+                        <div class="article-content">
+                            لا يجوز لأي من الطرفين التنازل عن هذا العقد كليًا أو جزئيًا للغير إلا بموافقة خطية مسبقة من الطرف الآخر.
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">15</span> السرية</div>
+                        <div class="article-content">
+                            يلتزم الطرفان بالمحافظة على سرية جميع البيانات والمعلومات والمستندات المتعلقة بهذا العقد، وعدم الإفصاح عنها لأي طرف ثالث إلا في حدود ما تقتضيه الأنظمة أو التنفيذ النظامي لهذا العقد، ويستمر هذا الالتزام لمدة سنتين بعد انتهاء العقد ما لم يتفق الطرفان على خلاف ذلك.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="page-footer">
+                <div class="footer-content">
+                    <div class="footer-logo">
+                        <img src="https://iroom.ai/liteapi_booking/static/src/img/logo.png" 
+                             alt="iroom"
+                             onerror="this.onerror=null; this.parentElement.innerHTML='<span style=\'font-weight:800;color:white;font-size:1rem\'>i<span style=\'color:var(--green)\'>room</span></span>'">
+                    </div>
+                    <div class="footer-info">
+                        <div class="footer-item footer-bilingual">
+                            <span class="ar">📍 طريق المسجد الحرام، مكة المكرمة</span>
+                            <span class="en">Al-Masjid Al-Haram Road, Mecca</span>
+                        </div>
+                        <div class="footer-divider"></div>
+                        <div class="footer-item">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                            <span>+966 12 539 2917</span>
+                        </div>
+                        <div class="footer-divider"></div>
+                        <div class="footer-item">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            <a href="mailto:info@iroom.ai">info@iroom.ai</a>
+                        </div>
+                        <div class="footer-divider"></div>
+                        <div class="footer-item">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                            <a href="https://iroom.ai/" target="_blank">iroom.ai</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Page 3 (Final Page with Signatures) -->
+        <div class="a4-page pdf-capture-area" id="page3">
+            <div class="page-number">صفحة 3 من 3</div>
+            
+            <div class="contract-content">
+                <div class="contract-body">
+
+                    <!-- Articles 16-21 -->
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">16</span> القوة القاهرة</div>
+                        <div class="article-content">
+                            تعد قوة قاهرة كل واقعة خارجة عن إرادة الطرفين يتعذر معها تنفيذ الالتزام، ومن ذلك على سبيل المثال لا الحصر: الكوارث الطبيعية، والأوبئة، والنزاعات التي تعدها أنظمة المملكة العربية السعودية من قبيل القوة القاهرة.
+                            <br><br>
+                            وإذا استمرت القوة القاهرة أكثر من تسعين يومًا، جاز للطرف المتضرر إنهاء العقد بإشعار مكتوب.
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">17</span> الإشعارات</div>
+                        <div class="article-content">
+                            تكون جميع الإشعارات والمراسلات بين الطرفين كتابة عبر البريد الإلكتروني أو العناوين المعتمدة في صدر هذا العقد، وتعد منتجة لآثارها بعد 24 ساعة من إرسالها.
+                            <br><br>
+                            كما يلتزم كل طرف بإبلاغ الطرف الآخر بأي تغيير في عنوانه أو بريده الإلكتروني خلال 3 أيام عمل من تاريخ التغيير.
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">18</span> الإخلال</div>
+                        <div class="article-content">
+                            يعد من الإخلال بهذا العقد:
+                            <ul class="article-list">
+                                <li>عدم سداد قيمة العقد في موعدها.</li>
+                                <li>قيام المستأجر بإجراء حجوزات خارج نظام iroom.</li>
+                                <li>مطالبة الضيف بقيمة الحجز أو استلامها منه مباشرة.</li>
+                                <li>مخالفة آلية التشغيل أو الحجز المعتمدة.</li>
+                                <li>عدم سداد عمولة iroom في نهاية مدة العقد.</li>
+                            </ul>
+                            وفي حال الإخلال، يحق للطرف المتضرر إشعار الطرف الآخر ومنحه مهلة <strong>[10] أيام عمل</strong> للمعالجة، ثم اتخاذ ما يلزم وفق العقد والنظام.
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">19</span> الإنهاء</div>
+                        <div class="article-content">
+                            ينتهي هذا العقد في الحالات التالية:
+                            <ul class="article-list">
+                                <li>بانتهاء مدته.</li>
+                                <li>باتفاق الطرفين كتابة.</li>
+                                <li>عند الإخلال غير المعالج خلال المهلة المحددة.</li>
+                                <li>عند تعذر التنفيذ بسبب نظامي أو قوة قاهرة.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">20</span> تسوية النزاعات</div>
+                        <div class="article-content">
+                            في حال وقوع أي نزاع بين الطرفين بشأن تنفيذ هذا العقد أو تفسيره، يسعى الطرفان إلى حله وديًا خلال 30 يومًا من تاريخ الإشعار بالنزاع، فإن تعذر ذلك تكون <strong>المحكمة المختصة في مدينة مكة المكرمة</strong> هي المختصة بالفصل فيه.
+                        </div>
+                    </div>
+
+                    <div class="article">
+                        <div class="article-title"><span class="article-number">21</span> أحكام عامة</div>
+                        <div class="article-content">
+                            <ul class="article-list">
+                                <li>يعد هذا العقد وملاحقه الاتفاق الكامل بين الطرفين، ويلغي ما سبقه من تفاهمات أو اتفاقات في ذات الموضوع.</li>
+                                <li>لا يكون أي تعديل على هذا العقد نافذًا إلا إذا كان مكتوبًا وموقعًا من الطرفين.</li>
+                                <li>لا يؤثر بطلان أي بند من بنود هذا العقد على صحة باقي البنود ما لم يكن البند الباطل مؤثرًا جوهريًا في العقد.</li>
+                                <li>تكون <strong>اللغة العربية</strong> هي اللغة المعتمدة، ويجوز إصدار ترجمة إنجليزية لأغراض مرجعية فقط.</li>
+                                <li>يخضع هذا العقد <strong>لأنظمة المملكة العربية السعودية</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Appendices -->
+                    <div class="appendix">
+                        <div class="appendix-title">الملحق رقم (1) - بيانات الغرف محل العقد</div>
+                        <ul class="appendix-list">
+                            <li>اسم الفندق: <strong>[●]</strong></li>
+                            <li>المدينة: <strong>[●]</strong></li>
+                            <li>عدد الغرف: <strong>[●]</strong></li>
+                            <li>نوع الغرف: <strong>[●]</strong></li>
+                            <li>مدة العقد: <strong>[●]</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="appendix">
+                        <div class="appendix-title">الملحق رقم (2) - البيانات المالية</div>
+                        <ul class="appendix-list">
+                            <li>قيمة العقد: <strong>[●]</strong></li>
+                            <li>عمولة iroom: <strong>5%</strong></li>
+                            <li>وقت الاستحقاق: <strong>في نهاية مدة العقد</strong></li>
+                            <li>طريقة السداد: <strong>[●]</strong></li>
+                            <li>مصاريف التشغيل: تشمل عمولات منصات الحجز وعمولات الوكالات ورسوم القنوات البيعية والتوزيع وأي رسوم تشغيلية أو تسويقية مرتبطة بالحجوزات</li>
+                        </ul>
+                    </div>
+
+                    <!-- Signature Section -->
+                    <div class="signature-section">
+                        <div class="signature-block">
+                            <div class="signature-title">الطرف الأول: iroom</div>
+                            <div class="sign-line"></div>
+                            <span class="sign-label">الاسم: <strong>________</strong></span>
+                            <span class="sign-label">الصفة: <strong>________</strong></span>
+                            <span class="sign-label">التوقيع: <strong>________</strong></span>
+                            <span class="sign-label mt-1 text-muted">التاريخ: ___ / ___ / _______ هـ</span>
+                        </div>
+
+                        <div class="signature-block">
+                            <div class="signature-title">الطرف الثاني: المستأجر</div>
+                            <div class="sign-line"></div>
+                            <span class="sign-label">الاسم: <strong>________</strong></span>
+                            <span class="sign-label">الصفة: <strong>________</strong></span>
+                            <span class="sign-label">التوقيع: <strong>________</strong></span>
+                            <span class="sign-label mt-1 text-muted">التاريخ: ___ / ___ / _______ هـ</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="page-footer">
+                <div class="footer-content">
+                    <div class="footer-logo">
+                        <img src="https://iroom.ai/liteapi_booking/static/src/img/logo.png" 
+                             alt="iroom"
+                             onerror="this.onerror=null; this.parentElement.innerHTML='<span style=\'font-weight:800;color:white;font-size:1rem\'>i<span style=\'color:var(--green)\'>room</span></span>'">
+                    </div>
+                    <div class="footer-info">
+                        <div class="footer-item footer-bilingual">
+                            <span class="ar">📍 طريق المسجد الحرام، مكة المكرمة</span>
+                            <span class="en">Al-Masjid Al-Haram Road, Mecca</span>
+                        </div>
+                        <div class="footer-divider"></div>
+                        <div class="footer-item">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                            <span>+966 12 539 2917</span>
+                        </div>
+                        <div class="footer-divider"></div>
+                        <div class="footer-item">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            <a href="mailto:info@iroom.ai">info@iroom.ai</a>
+                        </div>
+                        <div class="footer-divider"></div>
+                        <div class="footer-item">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                            <a href="https://iroom.ai/" target="_blank">iroom.ai</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Action Bar (Screen Only) -->
+        <div class="action-bar">
+            <button class="btn btn-gray" onclick="window.print()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                </svg>
+                طباعة العقد
+            </button>
+            <button class="btn btn-success" id="approveBtn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                اعتماد العقد
+            </button>
+            <button class="btn btn-pdf" id="downloadPdfBtn">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                تحميل PDF
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // PDF Download Functionality - Improved Multi-page A4 support
+        document.getElementById('downloadPdfBtn').addEventListener('click', async function() {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            
+            btn.classList.add('loading');
+            btn.innerHTML = '';
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const pages = document.querySelectorAll('.a4-page');
+                
+                // Initialize PDF with A4 dimensions (in mm)
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pageWidth = 210;
+                const pageHeight = 297;
+                
+                // Process each page
+                for (let i = 0; i < pages.length; i++) {
+                    const page = pages[i];
+                    
+                    // Temporarily adjust styles for better capture
+                    page.style.position = 'relative';
+                    page.style.overflow = 'visible';
+                    
+                    // Capture page with html2canvas - Full page capture
+                    const canvas = await html2canvas(page, {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#ffffff',
+                        logging: false,
+                        scrollY: -window.scrollY,
+                        windowHeight: page.scrollHeight + 50, // Add buffer for footer
+                        windowWidth: page.scrollWidth,
+                        onclone: (doc) => {
+                            // Hide action buttons in cloned document
+                            const actionBars = doc.querySelectorAll('.action-bar');
+                            actionBars.forEach(el => el.style.display = 'none');
+                        }
+                    });
+                    
+                    const imgData = canvas.toDataURL('image/png');
+                    
+                    // Calculate dimensions to fit A4
+                    const imgProps = pdf.getImageProperties(imgData);
+                    const pdfImgWidth = pageWidth;
+                    const pdfImgHeight = (imgProps.height * pdfImgWidth) / imgProps.width;
+                    
+                    // Add page to PDF
+                    if (i > 0) pdf.addPage();
+                    
+                    // Add image centered on page
+                    const xOffset = 0;
+                    const yOffset = 0;
+                    pdf.addImage(imgData, 'PNG', xOffset, yOffset, pdfImgWidth, pdfImgHeight);
+                    
+                    // Restore page styles
+                    page.style.position = '';
+                    page.style.overflow = '';
+                }
+                
+                // Save the PDF with Arabic filename
+                const fileName = 'عقد-ايرود-' + new Date().toISOString().slice(0,10) + '.pdf';
+                pdf.save(fileName);
+                
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                alert('عذراً، حدث خطأ أثناء إنشاء ملف PDF.\nيرجى المحاولة مرة أخرى أو استخدام زر الطباعة مباشرة.');
+            } finally {
+                btn.classList.remove('loading');
+                btn.innerHTML = originalText;
+            }
+        });
+
+        // Approve Button Handler
+        document.getElementById('approveBtn').addEventListener('click', function() {
+            if (confirm('هل أنت متأكد من اعتماد هذا العقد؟')) {
+                alert('✓ تم اعتماد العقد بنجاح!\nسيتم إرسال نسخة معتمدة إلى البريد الإلكتروني للأطراف.');
+            }
+        });
+
+        // Logo Fallback Handler for all logo images
+        document.querySelectorAll('.logo-img, .footer-logo img').forEach(img => {
+            img.addEventListener('error', function() {
+                this.onerror = null;
+                if (this.classList.contains('footer-logo')) {
+                    this.parentElement.innerHTML = '<span style="font-weight:800;color:white;font-size:1rem">i<span style="color:#27AE60">room</span></span>';
+                } else {
+                    this.parentElement.innerHTML = '<div class="logo-text" style="font-size:1.8rem;font-weight:800;color:var(--dark-blue)">i<span style="color:var(--green)">room</span></div>';
+                }
+            });
+        });
+
+        // Pre-load images to ensure they're available for PDF generation
+        window.addEventListener('load', function() {
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                if (img.complete) {
+                    img.dispatchEvent(new Event('load'));
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
